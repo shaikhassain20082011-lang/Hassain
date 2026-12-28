@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Contact Creator — Client Portal & Live Dashboard</title>
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card: #12141d;
+      --border: #242838;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --text: #f3f4f6;
+      --muted: #8b93a7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 780px; margin: 0 auto; padding-bottom: 50px; }
+
+    /* Login View */
+    .login-wrap { margin-top: 18px; }
+    .hero-badge { display: inline-block; font-size: 11px; font-weight: 700; color: var(--gold); background: var(--gold-soft); border: 1px solid rgba(212,175,55,0.35); padding: 5px 12px; border-radius: 99px; margin-bottom: 12px; letter-spacing: 0.5px; }
+    .hero-title { font-size: 26px; font-weight: 800; line-height: 1.2; margin-bottom: 8px; }
+    .hero-title span { color: var(--gold); }
+    .hero-sub { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+
+    .login-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 20px; }
+    .login-label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .login-input { width: 100%; background: #0b0d14; border: 1px solid var(--border); color: var(--text); padding: 14px; border-radius: 12px; font-size: 16px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; outline: none; }
+    .login-input:focus { border-color: var(--gold); }
+    .login-btn { width: 100%; background: linear-gradient(90deg, var(--gold), #f3d778); color: #0b0d14; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .login-btn:active { opacity: 0.85; }
+    .login-err { color: var(--red); font-size: 12px; margin-top: 10px; min-height: 16px; }
+    .demo-hint { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
+    .demo-hint strong { color: var(--gold); cursor: pointer; }
+
+    /* Trust & Offers */
+    .section-title { font-size: 14px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; margin: 22px 0 10px; }
+    .trust-box { background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 14px; padding: 14px; font-size: 13px; color: #d1d5db; line-height: 1.55; }
+    .offer-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+    @media (min-width: 560px) { .offer-grid { grid-template-columns: repeat(3, 1fr); } }
+    .offer-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .offer-name { font-size: 13px; font-weight: 700; color: var(--text); }
+    .offer-price { font-size: 20px; font-weight: 800; color: var(--gold); margin: 4px 0; }
+    .offer-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .ig-btn { display: block; text-align: center; margin-top: 16px; background: var(--gold-soft); border: 1px solid rgba(212,175,55,0.4); color: var(--gold); text-decoration: none; padding: 12px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+
+    /* Dashboard View */
+    .hidden { display: none !important; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; gap: 8px; }
+    .brand-title { font-size: 16px; font-weight: 800; color: var(--gold); }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .hdr-actions { display: flex; gap: 6px; }
+    .sm-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+
+    .status-banner { background: linear-gradient(90deg, rgba(34,197,94,0.12), rgba(212,175,55,0.08)); border: 1px solid rgba(34,197,94,0.3); border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 13px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); flex-shrink: 0; }
+    .status-meta { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 560px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .kpi-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+    .progress-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .progress-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+    .progress-bar { height: 8px; background: #1e2230; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #f5e08a); border-radius: 99px; transition: width 0.4s ease; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; padding-bottom: 4px; }
+    .tab { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .tab.active { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+
+    .lead-list { display: flex; flex-direction: column; gap: 12px; }
+    .lead-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .lead-name { font-size: 15px; font-weight: 700; }
+    .lead-phone { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+    .b-hot { background: var(--green-soft); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
+    .b-later { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(212,175,55,0.35); }
+    .b-no { background: rgba(239,68,68,0.14); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .b-pending { background: rgba(139,147,167,0.15); color: var(--muted); border: 1px solid rgba(139,147,167,0.3); }
+
+    .summary { font-size: 13px; color: #d1d5db; margin-top: 10px; line-height: 1.45; background: rgba(255,255,255,0.03); padding: 10px; border-radius: 10px; border-left: 3px solid var(--gold); }
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn { font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 10px; text-decoration: none; border: 1px solid var(--border); background: #191c28; color: var(--text); cursor: pointer; }
+    .btn-wa { background: var(--green-soft); border-color: rgba(34,197,94,0.4); color: var(--green); }
+    .btn-call { background: var(--gold-soft); border-color: rgba(212,175,55,0.4); color: var(--gold); }
+    .transcript-box { display: none; margin-top: 10px; font-size: 12px; color: var(--muted); background: #0b0d14; border: 1px solid var(--border); border-radius: 10px; padding: 10px; white-space: pre-wrap; line-height: 1.5; }
+    .transcript-box.open { display: block; }
+    .footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 28px; }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN / TRUST / OFFERS VIEW -->
+  <div id="loginView" class="login-wrap">
+    <div class="hero-badge">AI CONTACT CREATOR • LIVE PORTAL</div>
+    <h1 class="hero-title">Transparent <span>AI Calling</span> You Can Watch Live</h1>
+    <p class="hero-sub">Enter your private client access code below to view your AI caller's live progress, honest call outcomes, summaries, and full transcripts.</p>
+
+    <div class="login-card">
+      <label class="login-label" for="codeInput">Client Access Code</label>
+      <input id="codeInput" class="login-input" type="text" placeholder="e.g. SKY101 or DEMO" />
+      <button class="login-btn" onclick="handleLogin()">Open My Live Dashboard</button>
+      <div id="loginErr" class="login-err"></div>
+      <div class="demo-hint">New here? Try code <strong onclick="fillDemo()">DEMO</strong> to preview a live sample campaign.</div>
+    </div>
+
+    <div class="section-title">Our Promise — Honest Reporting</div>
+    <div class="trust-box">
+      Every single call—whether answered, busy, callback, or interested—is logged live with its real duration, AI summary, and word-for-word transcript so you can see exactly what your AI assistant is doing.
+    </div>
+
+    <div class="section-title">Monthly AI Calling Plans</div>
+    <div class="offer-grid">
+      <div class="offer-card">
+        <div class="offer-name">Just AI Caller</div>
+        <div class="offer-price">₹2,499/mo</div>
+        <div class="offer-desc">Bring your own lead list. Includes AI calling, live dashboard & Telegram alerts.</div>
+      </div>
+      <div class="offer-card">
+        <div class="offer-name">100 Leads + AI Caller</div>
+        <div class="offer-price">₹3,499/mo</div>
+        <div class="offer-desc">100 targeted leads + custom AI agent + live dashboard + instant hot-lead alerts.</div>
+      </div>
+      <div class="offer-card">
+        <div class="offer-name">250 Leads + AI Caller</div>
+        <div class="offer-price">₹5,999/mo</div>
+        <div class="offer-desc">250 targeted leads + dedicated Indian number + live dashboard + priority support.</div>
+      </div>
+    </div>
+
+    <a class="ig-btn" href="https://instagram.com/ai_contact_creater" target="_blank">DM @ai_contact_creater on Instagram to Start</a>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashView" class="hidden">
+    <div class="header">
+      <div>
+        <div class="brand-title" id="clientTitle">AI CONTACT CREATOR</div>
+        <div class="brand-sub" id="clientSub">Private Live Dashboard</div>
+      </div>
+      <div class="hdr-actions">
+        <button class="sm-btn" onclick="loadData()">↻ Refresh</button>
+        <button class="sm-btn" onclick="logout()">Log out</button>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <div class="dot"></div>
+      <div id="liveText"><strong>Live:</strong> Connected to your campaign</div>
+      <div class="status-meta" id="lastSync">Just now</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Total Leads</div><div class="kpi-val" id="kTotal">0</div></div>
+      <div class="kpi"><div class="kpi-label">Called</div><div class="kpi-val" style="color:var(--gold)" id="kDone">0</div></div>
+      <div class="kpi"><div class="kpi-label">Hot Leads</div><div class="kpi-val" style="color:var(--green)" id="kHot">0</div></div>
+      <div class="kpi"><div class="kpi-label">No Answer</div><div class="kpi-val" id="kNo">0</div></div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span>Campaign Progress</span>
+        <span id="progText">0% complete</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="setFilter('all', this)">All Calls</button>
+      <button class="tab" onclick="setFilter('hot', this)">🔥 Hot Leads</button>
+      <button class="tab" onclick="setFilter('later', this)">📅 Callback</button>
+      <button class="tab" onclick="setFilter('no', this)">📵 No Answer</button>
+    </div>
+
+    <div class="lead-list" id="leadList"></div>
+    <div class="footer">Powered by AI Contact Creator • @ai_contact_creater</div>
+  </div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT /exec URL HERE:
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwuZkfHL__wlxjApwsTf_OSGFO5k_RCJte-xC-GldPeWH96K6-cIwPcusJBXK5LFw6U/exec";
+
+    const DEMO_ROWS = [
+      { id: 1, name: "Skyline Realty Andheri", phone: "+919820001122", outcome: "Interested", duration: "1m 12s", summary: "Owner asked for 2BHK brochure and pricing details on WhatsApp. Free to talk after 5 PM.", transcript: "AI: Hello, this is Ananya calling from AI Contact Creator. Is this a good time?\nLead: Yes, tell me quickly.\nAI: We automate follow-up calls for Mumbai real estate inquiries and send instant lead alerts.\nLead: Nice, send me the demo on WhatsApp after 5 PM." },
+      { id: 2, name: "Glow Skin Clinic Bandra", phone: "+919820003344", outcome: "Callback", duration: "0m 48s", summary: "Receptionist said doctor is with a patient. Requested a callback tomorrow at 11 AM.", transcript: "AI: Hi, calling regarding automated follow-up calls for patient inquiries.\nLead: Doctor is busy right now, please call tomorrow morning at 11 AM." },
+      { id: 3, name: "Apex Coaching Lower Parel", phone: "+919820005566", outcome: "No Answer", duration: "0m 00s", summary: "Phone rang without answer. Queued for retry in the next slot.", transcript: "No answer recorded." },
+      { id: 4, name: "Prime Homes Malad", phone: "+919820007788", outcome: "Not Interested", duration: "0m 32s", summary: "Already has an in-house calling team. Politely ended call.", transcript: "AI: Hello, calling about AI follow-up calls.\nLead: Thanks, we already have staff handling calls." }
+    ];
+
+    let activeCode = "";
+    let allRows = [];
+    let currentFilter = "all";
+    let refreshTimer = null;
+
+    function fillDemo() {
+      document.getElementById("codeInput").value = "DEMO";
+      handleLogin();
+    }
+
+    async function handleLogin() {
+      const code = document.getElementById("codeInput").value.trim().toUpperCase();
+      const err = document.getElementById("loginErr");
+      err.textContent = "";
+      if (!code) {
+        err.textContent = "Please enter your access code.";
+        return;
+      }
+      activeCode = code;
+      if (code === "DEMO") {
+        showDashboard("Sample Mumbai Campaign", "Demo Preview Mode");
+        allRows = DEMO_ROWS;
+        render();
+        return;
+      }
+      await loadData(true);
+    }
+
+    function showDashboard(title, sub) {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+      document.getElementById("clientTitle").textContent = title;
+      document.getElementById("clientSub").textContent = sub;
+      if (refreshTimer) clearInterval(refreshTimer);
+      refreshTimer = setInterval(() => { if (activeCode && activeCode !== "DEMO") loadData(false); }, 15000);
+    }
+
+    function logout() {
+      activeCode = "";
+      if (refreshTimer) clearInterval(refreshTimer);
+      document.getElementById("dashView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("codeInput").value = "";
+      document.getElementById("loginErr").textContent = "";
+    }
+
+    async function loadData(fromLogin = false) {
+      if (!activeCode || activeCode === "DEMO") return;
+      const err = document.getElementById("loginErr");
+      if (!SHEET_API_URL || SHEET_API_URL.includes("YOUR_APPS_SCRIPT")) {
+        if (fromLogin) err.textContent = "Dashboard API URL is not connected yet. Try code DEMO.";
+        return;
+      }
+      try {
+        const res = await fetch(`${SHEET_API_URL}?code=${encodeURIComponent(activeCode)}`);
+        const json = await res.json();
+        if (!json.ok) {
+          if (fromLogin) err.textContent = json.error || "Invalid access code.";
+          return;
+        }
+        allRows = json.rows || [];
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById("lastSync").textContent = `Updated ${now}`;
+        if (fromLogin) showDashboard(json.clientName || "Client Dashboard", `Code: ${activeCode}`);
+        render();
+      } catch (e) {
+        if (fromLogin) err.textContent = "Could not connect to server. Check Web App access is set to Anyone.";
+      }
+    }
+
+    function getCategory(outcome) {
+      const o = String(outcome || "").toLowerCase();
+      if (o.includes("interest") || o.includes("hot") || o.includes("yes")) return "hot";
+      if (o.includes("later") || o.includes("call") || o.includes("follow")) return "later";
+      if (o.includes("no answer") || o.includes("busy") || o.includes("fail") || o.includes("not")) return "no";
+      return "pending";
+    }
+
+    function badgeHTML(outcome) {
+      const cat = getCategory(outcome);
+      if (cat === "hot") return `<span class="badge b-hot">🔥 ${outcome}</span>`;
+      if (cat === "later") return `<span class="badge b-later">📅 ${outcome}</span>`;
+      if (cat === "no") return `<span class="badge b-no">${outcome}</span>`;
+      return `<span class="badge b-pending">⏳ ${outcome}</span>`;
+    }
+
+    function setFilter(f, el) {
+      currentFilter = f;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      render();
+    }
+
+    function toggleTranscript(id) {
+      const el = document.getElementById("tr-" + id);
+      if (el) el.classList.toggle("open");
+    }
+
+    function render() {
+      const total = allRows.length;
+      const done = allRows.filter(r => getCategory(r.outcome) !== "pending").length;
+      const hot = allRows.filter(r => getCategory(r.outcome) === "hot").length;
+      const no = allRows.filter(r => getCategory(r.outcome) === "no").length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("kTotal").textContent = total;
+      document.getElementById("kDone").textContent = done;
+      document.getElementById("kHot").textContent = hot;
+      document.getElementById("kNo").textContent = no;
+      document.getElementById("progText").textContent = `${pct}% complete (${done}/${total})`;
+      document.getElementById("progFill").style.width = pct + "%";
+
+      const filtered = currentFilter === "all" ? allRows : allRows.filter(r => getCategory(r.outcome) === currentFilter);
+      const list = document.getElementById("leadList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="lead-card" style="text-align:center;color:var(--muted);">No leads in this filter yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(r => {
+        const cleanPhone = String(r.phone || "").replace(/[^\d+]/g, "");
+        const waPhone = cleanPhone.replace("+", "");
+        return `
+          <div class="lead-card">
+            <div class="lead-top">
+              <div>
+                <div class="lead-name">${r.name}</div>
+                <div class="lead-phone">${cleanPhone} • Duration: ${r.duration}</div>
+              </div>
+              ${badgeHTML(r.outcome)}
+            </div>
+            <div class="summary">${r.summary}</div>
+            <div class="actions">
+              <button class="btn" onclick="toggleTranscript(${r.id})">📄 Full Transcript</button>
+              <a class="btn btn-wa" href="https://wa.me/${waPhone}" target="_blank">💬 WhatsApp</a>
+              <a class="btn btn-call" href="tel:${cleanPhone}">📞 Call</a>
+            </div>
+            <div class="transcript-box" id="tr-${r.id}">${r.transcript}</div>
+          </div>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
