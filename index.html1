@@ -625,7 +625,7 @@
 
   <script>
     // PASTE YOUR GOOGLE APPS SCRIPT /exec URL HERE:
-    const SHEET_API_URL = "YOUR_APPS_SCRIPT_EXEC_URL";
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwuZkfHL__wlxjApwsTf_OSGFO5k_RCJte-xC-GldPeWH96K6-cIwPcusJBXK5LFw6U/exec";
 
     // Cinematic 0 -> 100 Loader
     (function runLoader() {
