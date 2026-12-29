@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Contact Creator — Cinematic AI Calling Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050507;
+      --surface: rgba(16, 16, 20, 0.78);
+      --surface-solid: #0f0f13;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-red: rgba(255, 26, 42, 0.45);
+      --red: #ff1a2a;
+      --red-dark: #9e0b16;
+      --red-glow: rgba(255, 26, 42, 0.35);
+      --green: #18d47b;
+      --amber: #f59e0b;
+      --text: #f5f5f7;
+      --muted: #9a9aa6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient Crimson Lighting */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 26, 42, 0.22), transparent 52%),
+        radial-gradient(circle at 12% 45%, rgba(180, 12, 24, 0.14), transparent 45%),
+        radial-gradient(circle at 88% 75%, rgba(255, 26, 42, 0.12), transparent 45%),
+        #050507;
+    }
+
+    /* Cinematic Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: #040406;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #preloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-num {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(64px, 16vw, 120px);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 38px rgba(255, 26, 42, 0.6);
+    }
+    .loader-tag {
+      margin-top: 14px;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .loader-bar {
+      width: 200px;
+      height: 2px;
+      background: rgba(255,255,255,0.1);
+      margin-top: 18px;
+      overflow: hidden;
+    }
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red-dark), var(--red));
+      box-shadow: 0 0 12px var(--red);
+      transition: width 0.08s linear;
+    }
+
+    /* Shared Container & Nav */
+    .container { max-width: 960px; margin: 0 auto; padding: 0 18px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+    }
+    .nav-cta {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border-red);
+      background: rgba(255, 26, 42, 0.12);
+      transition: 0.25s;
+    }
+    .nav-cta:hover { background: var(--red); box-shadow: 0 0 20px var(--red-glow); }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 52px 0 36px;
+      position: relative;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1px solid var(--border-red);
+      background: rgba(255, 26, 42, 0.08);
+      padding: 6px 14px;
+      border-radius: 99px;
+      margin-bottom: 18px;
+    }
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 7.5vw, 58px);
+      font-weight: 800;
+      line-height: 1.06;
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
+    }
+    .hero-title span {
+      color: var(--red);
+      text-shadow: 0 0 32px rgba(255, 26, 42, 0.45);
+    }
+    .hero-sub {
+      max-width: 560px;
+      margin: 16px auto 0;
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Floating Stat Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 620px;
+      margin: 30px auto 0;
+    }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 14px 10px;
+      transition: 0.25s;
+    }
+    .stat-pill:hover { border-color: var(--border-red); transform: translateY(-2px); }
+    .stat-big {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(20px, 4.5vw, 28px);
+      font-weight: 800;
+      color: #fff;
+    }
+    .stat-big span { color: var(--red); }
+    .stat-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+
+    /* Glass Login Portal */
+    .portal-box {
+      max-width: 480px;
+      margin: 36px auto 0;
+      background: linear-gradient(160deg, rgba(22, 22, 28, 0.88), rgba(10, 10, 14, 0.94));
+      border: 1px solid var(--border-red);
+      box-shadow: 0 0 40px rgba(255, 26, 42, 0.14);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      text-align: left;
+    }
+    .portal-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .portal-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 15px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      outline: none;
+      margin-bottom: 12px;
+      transition: 0.25s;
+    }
+    .portal-input:focus { border-color: var(--red); box-shadow: 0 0 18px rgba(255, 26, 42, 0.25); }
+    .portal-btn {
+      width: 100%;
+      background: linear-gradient(90deg, #b80d1a, var(--red));
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 26, 42, 0.35);
+      transition: 0.25s;
+    }
+    .portal-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(255, 26, 42, 0.5); }
+    .portal-err { color: #ff5c67; font-size: 12px; margin-top: 10px; min-height: 16px; }
+    .demo-row { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .demo-row strong { color: var(--red); cursor: pointer; text-decoration: underline; }
+
+    /* Sections */
+    .sec { padding: 48px 0 0; }
+    .sec-head { margin-bottom: 22px; }
+    .sec-kicker { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--red); font-weight: 600; }
+    .sec-title { font-family: 'Syne', sans-serif; font-size: clamp(24px, 5vw, 34px); font-weight: 800; text-transform: uppercase; margin-top: 4px; }
+
+    /* About / Promise Split */
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--red);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 640px) { .about-card { grid-template-columns: 1.4fr 1fr; align-items: center; } }
+    .about-text { font-size: 14px; color: #d4d4dc; line-height: 1.7; }
+    .about-points { display: flex; flex-direction: column; gap: 10px; }
+    .about-point {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .about-point span { color: var(--red); margin-right: 6px; }
+
+    /* Plans / Offers Grid */
+    .plans-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 680px) { .plans-grid { grid-template-columns: repeat(3, 1fr); } }
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+      transition: 0.25s;
+    }
+    .plan-card:hover { border-color: var(--border-red); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(255, 26, 42, 0.14); }
+    .plan-card.featured { border-color: var(--border-red); background: linear-gradient(170deg, rgba(255,26,42,0.12), rgba(14,14,18,0.92)); }
+    .plan-tag {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: var(--red);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+    .plan-name { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .plan-price { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: #fff; margin: 10px 0 8px; }
+    .plan-price span { font-size: 13px; color: var(--muted); font-family: 'Space Grotesk', sans-serif; font-weight: 500; }
+    .plan-desc { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    /* Toolkit Strip */
+    .toolkit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 680px) { .toolkit-grid { grid-template-columns: repeat(4, 1fr); } }
+    .tool-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      color: #e4e4ec;
+    }
+    .tool-chip span { display: block; font-size: 10px; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+
+    .footer {
+      text-align: center;
+      padding: 44px 0 32px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer a { color: var(--red); text-decoration: none; font-weight: 600; }
+
+    /* Scroll Reveal */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.show { opacity: 1; transform: translateY(0); }
+
+    /* ========== DASHBOARD VIEW ========== */
+    .hidden { display: none !important; }
+    #dashView { padding: 18px 0 50px; }
+    .dash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .dash-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; text-transform: uppercase; }
+    .dash-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .dash-actions { display: flex; gap: 8px; }
+    .sm-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sm-btn:hover { border-color: var(--border-red); }
+
+    .live-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 26, 42, 0.08);
+      border: 1px solid var(--border-red);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      flex-shrink: 0;
+    }
+    .live-time { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    @media (min-width: 600px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .kpi-lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .kpi-val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; margin-top: 4px; }
+
+    .prog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .prog-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+    .prog-track { height: 7px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--red-dark), var(--red)); box-shadow: 0 0 12px var(--red); border-radius: 99px; transition: width 0.4s ease; }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+    .tab {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active { background: rgba(255, 26, 42, 0.16); border-color: var(--red); color: #fff; }
+
+    .lead-list { display: flex; flex-direction: column; gap: 12px; }
+    .lead-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      transition: 0.25s;
+    }
+    .lead-card:hover { border-color: var(--border-red); }
+    .lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .lead-name { font-size: 16px; font-weight: 700; }
+    .lead-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+    .b-hot { background: rgba(24,212,123,0.14); color: var(--green); border: 1px solid rgba(24,212,123,0.4); }
+    .b-later { background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.4); }
+    .b-no { background: rgba(255,26,42,0.14); color: #ff5c67; border: 1px solid rgba(255,26,42,0.4); }
+    .b-pending { background: rgba(154,154,166,0.14); color: var(--muted); border: 1px solid rgba(154,154,166,0.3); }
+
+    .summary {
+      font-size: 13px;
+      color: #d8d8e0;
+      margin-top: 12px;
+      line-height: 1.5;
+      background: rgba(255,255,255,0.03);
+      padding: 12px;
+      border-radius: 12px;
+      border-left: 3px solid var(--red);
+    }
+    .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-wa { border-color: rgba(24,212,123,0.45); color: var(--green); background: rgba(24,212,123,0.1); }
+    .btn-call { border-color: var(--border-red); color: #ff5c67; background: rgba(255,26,42,0.1); }
+    .transcript-box {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(0,0,0,0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+    .transcript-box.open { display: block; }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <!-- CINEMATIC PRELOADER -->
+  <div id="preloader">
+    <div class="loader-num" id="loaderNum">0</div>
+    <div class="loader-tag">Every call drives real growth</div>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+  </div>
+
+  <div class="container">
+    <!-- ========== LANDING + LOGIN VIEW ========== -->
+    <div id="loginView">
+      <div class="topbar">
+        <div class="brand"><span class="brand-dot"></span> AI Contact Creator</div>
+        <a class="nav-cta" href="https://instagram.com/ai_contact_creater" target="_blank">Book Demo</a>
+      </div>
+
+      <section class="hero">
+        <div class="hero-eyebrow">Transparent AI Voice Agency</div>
+        <h1 class="hero-title">Build Calls That<br /><span>Close Deals Live</span></h1>
+        <p class="hero-sub">Watch your AI caller dial leads, capture honest outcomes, and log every word-for-word transcript in real time—from one private client portal.</p>
+
+        <div class="stats-strip">
+          <div class="stat-pill"><div class="stat-big">24<span>/7</span></div><div class="stat-lbl">AI Calling</div></div>
+          <div class="stat-pill"><div class="stat-big">100<span>%</span></div><div class="stat-lbl">Live Logs</div></div>
+          <div class="stat-pill"><div class="stat-big">₹2.4<span>K</span></div><div class="stat-lbl">Starts At</div></div>
+        </div>
+
+        <div class="portal-box">
+          <label class="portal-label" for="codeInput">Private Client Access Code</label>
+          <input id="codeInput" class="portal-input" type="text" placeholder="Enter code (e.g. DEMO)" />
+          <button class="portal-btn" onclick="handleLogin()">Launch Live Dashboard</button>
+          <div id="loginErr" class="portal-err"></div>
+          <div class="demo-row">Want to preview first? Tap <strong onclick="fillDemo()">DEMO</strong> to see a live sample campaign.</div>
+        </div>
+      </section>
+
+      <section class="sec reveal">
+        <div class="sec-head">
+          <div class="sec-kicker">About Our System</div>
+          <h2 class="sec-title">Zero Fake Numbers. Pure Proof.</h2>
+        </div>
+        <div class="about-card">
+          <p class="about-text">Most agencies hide behind PDF reports once a week. With <strong>AI Contact Creator</strong>, your private dashboard updates live as every call finishes—showing real durations, honest rejections, callbacks, hot leads, and full transcripts.</p>
+          <div class="about-points">
+            <div class="about-point"><span>01</span> Private code for every business</div>
+            <div class="about-point"><span>02</span> Full call summary & transcript</div>
+            <div class="about-point"><span>03</span> One-tap WhatsApp & Call follow-up</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec reveal">
+        <div class="sec-head">
+          <div class="sec-kicker">Services & Pricing</div>
+          <h2 class="sec-title">Monthly AI Calling Plans</h2>
+        </div>
+        <div class="plans-grid">
+          <div class="plan-card">
+            <div class="plan-name">Just AI Caller</div>
+            <div class="plan-price">₹2,499<span>/mo</span></div>
+            <div class="plan-desc">Bring your own leads. Custom AI voice agent, live tracking dashboard & instant alerts.</div>
+          </div>
+          <div class="plan-card featured">
+            <div class="plan-tag">Popular</div>
+            <div class="plan-name">100 Leads + AI</div>
+            <div class="plan-price">₹3,499<span>/mo</span></div>
+            <div class="plan-desc">100 targeted leads + AI calling + private live dashboard + instant hot-lead alerts.</div>
+          </div>
+          <div class="plan-card">
+            <div class="plan-name">250 Leads + AI</div>
+            <div class="plan-price">₹5,999<span>/mo</span></div>
+            <div class="plan-desc">250 targeted leads + dedicated Indian number + live portal + priority support.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec reveal">
+        <div class="sec-head">
+          <div class="sec-kicker">My Toolkit</div>
+          <h2 class="sec-title">Built For Speed & Reliability</h2>
+        </div>
+        <div class="toolkit-grid">
+          <div class="tool-chip"><span>Voice AI</span>Natural Hindi/English</div>
+          <div class="tool-chip"><span>Database</span>Real-Time Sync</div>
+          <div class="tool-chip"><span>Alerts</span>Instant Hot Leads</div>
+          <div class="tool-chip"><span>Portal</span>Mobile First</div>
+        </div>
+      </section>
+
+      <div class="footer">
+        Built by <a href="https://instagram.com/ai_contact_creater" target="_blank">@ai_contact_creater</a> • Transparent AI Lead Generation
+      </div>
+    </div>
+
+    <!-- ========== DASHBOARD VIEW ========== -->
+    <div id="dashView" class="hidden">
+      <div class="dash-top">
+        <div>
+          <div class="dash-title" id="clientTitle">AI Contact Creator</div>
+          <div class="dash-sub" id="clientSub">Private Live Campaign</div>
+        </div>
+        <div class="dash-actions">
+          <button class="sm-btn" onclick="loadData(false)">↻ Refresh</button>
+          <button class="sm-btn" onclick="logout()">Log out</button>
+        </div>
+      </div>
+
+      <div class="live-pill">
+        <div class="live-dot"></div>
+        <div><strong>Live:</strong> Connected to your AI caller</div>
+        <div class="live-time" id="lastSync">Just now</div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi"><div class="kpi-lbl">Total Leads</div><div class="kpi-val" id="kTotal">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Called</div><div class="kpi-val" style="color:var(--amber)" id="kDone">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">Hot Leads</div><div class="kpi-val" style="color:var(--green)" id="kHot">0</div></div>
+        <div class="kpi"><div class="kpi-lbl">No / Not Int.</div><div class="kpi-val" style="color:#ff5c67" id="kNo">0</div></div>
+      </div>
+
+      <div class="prog-card">
+        <div class="prog-row">
+          <span>Campaign Progress</span>
+          <span id="progText">0% complete</span>
+        </div>
+        <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="setFilter('all', this)">All Calls</button>
+        <button class="tab" onclick="setFilter('hot', this)">Hot Leads</button>
+        <button class="tab" onclick="setFilter('later', this)">Callback</button>
+        <button class="tab" onclick="setFilter('no', this)">No Answer / Rejected</button>
+      </div>
+
+      <div class="lead-list" id="leadList"></div>
+      <div class="footer">Powered by <a href="https://instagram.com/ai_contact_creater" target="_blank">@ai_contact_creater</a></div>
+    </div>
+  </div>
+
+  <script>
+    // PASTE YOUR GOOGLE APPS SCRIPT /exec URL HERE:
+    const SHEET_API_URL = "YOUR_APPS_SCRIPT_EXEC_URL";
+
+    // Cinematic 0 -> 100 Loader
+    (function runLoader() {
+      let pct = 0;
+      const numEl = document.getElementById("loaderNum");
+      const fillEl = document.getElementById("loaderFill");
+      const timer = setInterval(() => {
+        pct += Math.floor(Math.random() * 14) + 6;
+        if (pct >= 100) {
+          pct = 100;
+          numEl.textContent = "100";
+          fillEl.style.width = "100%";
+          clearInterval(timer);
+          setTimeout(() => document.getElementById("preloader").classList.add("done"), 250);
+        } else {
+          numEl.textContent = pct;
+          fillEl.style.width = pct + "%";
+        }
+      }, 45);
+    })();
+
+    // Scroll Reveal Observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("show"); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    const DEMO_ROWS = [
+      { id: 1, name: "Skyline Realty Andheri", phone: "+919820001122", outcome: "Interested", duration: "1m 12s", summary: "Owner asked for 2BHK brochure and pricing details on WhatsApp. Free to talk after 5 PM.", transcript: "AI: Hello, this is Ananya calling from AI Contact Creator. Is this a good time?\nLead: Yes, tell me quickly.\nAI: We automate follow-up calls for Mumbai real estate inquiries and send instant lead alerts.\nLead: Nice, send me the demo on WhatsApp after 5 PM." },
+      { id: 2, name: "Glow Skin Clinic Bandra", phone: "+919820003344", outcome: "Callback", duration: "0m 48s", summary: "Receptionist said doctor is with a patient. Requested a callback tomorrow at 11 AM.", transcript: "AI: Hi, calling regarding automated follow-up calls for patient inquiries.\nLead: Doctor is busy right now, please call tomorrow morning at 11 AM." },
+      { id: 3, name: "Apex Coaching Lower Parel", phone: "+919820005566", outcome: "No Answer", duration: "0m 00s", summary: "Phone rang without answer. Queued for retry in the next slot.", transcript: "No answer recorded." },
+      { id: 4, name: "Prime Homes Malad", phone: "+919820007788", outcome: "Not Interested", duration: "0m 32s", summary: "Already has an in-house calling team. Politely ended call.", transcript: "AI: Hello, calling about AI follow-up calls.\nLead: Thanks, we already have staff handling calls." }
+    ];
+
+    let activeCode = "";
+    let allRows = [];
+    let currentFilter = "all";
+    let refreshTimer = null;
+
+    function fillDemo() {
+      document.getElementById("codeInput").value = "DEMO";
+      handleLogin();
+    }
+
+    async function handleLogin() {
+      const code = document.getElementById("codeInput").value.trim().toUpperCase();
+      const err = document.getElementById("loginErr");
+      err.textContent = "";
+      if (!code) { err.textContent = "Please enter your access code."; return; }
+      activeCode = code;
+      if (code === "DEMO") {
+        showDashboard("Sample Mumbai Campaign", "Demo Preview Mode");
+        allRows = DEMO_ROWS;
+        render();
+        return;
+      }
+      await loadData(true);
+    }
+
+    function showDashboard(title, sub) {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("dashView").classList.remove("hidden");
+      document.getElementById("clientTitle").textContent = title;
+      document.getElementById("clientSub").textContent = sub;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (refreshTimer) clearInterval(refreshTimer);
+      refreshTimer = setInterval(() => { if (activeCode && activeCode !== "DEMO") loadData(false); }, 15000);
+    }
+
+    function logout() {
+      activeCode = "";
+      if (refreshTimer) clearInterval(refreshTimer);
+      document.getElementById("dashView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("codeInput").value = "";
+      document.getElementById("loginErr").textContent = "";
+    }
+
+    async function loadData(fromLogin = false) {
+      if (!activeCode || activeCode === "DEMO") return;
+      const err = document.getElementById("loginErr");
+      if (!SHEET_API_URL || SHEET_API_URL.includes("YOUR_APPS_SCRIPT")) {
+        if (fromLogin) err.textContent = "Dashboard API URL is not connected yet. Try code DEMO.";
+        return;
+      }
+      try {
+        const res = await fetch(`${SHEET_API_URL}?code=${encodeURIComponent(activeCode)}`);
+        const json = await res.json();
+        if (!json.ok) {
+          if (fromLogin) err.textContent = json.error || "Invalid access code.";
+          return;
+        }
+        allRows = json.rows || [];
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        document.getElementById("lastSync").textContent = `Updated ${now}`;
+        if (fromLogin) showDashboard(json.clientName || "Client Dashboard", `Code: ${activeCode}`);
+        render();
+      } catch (e) {
+        if (fromLogin) err.textContent = "Could not connect to server. Check Web App access is set to Anyone.";
+      }
+    }
+
+    // FIXED: checks "not interest" BEFORE "interest"
+    function getCategory(outcome) {
+      const o = String(outcome || "").toLowerCase();
+      if (o.includes("not interest") || o.includes("no answer") || o.includes("busy") || o.includes("fail")) return "no";
+      if (o.includes("interest") || o.includes("hot") || o.includes("yes")) return "hot";
+      if (o.includes("later") || o.includes("call") || o.includes("follow")) return "later";
+      return "pending";
+    }
+
+    function badgeHTML(outcome) {
+      const cat = getCategory(outcome);
+      if (cat === "hot") return `<span class="badge b-hot">${outcome}</span>`;
+      if (cat === "later") return `<span class="badge b-later">${outcome}</span>`;
+      if (cat === "no") return `<span class="badge b-no">${outcome}</span>`;
+      return `<span class="badge b-pending">${outcome}</span>`;
+    }
+
+    function setFilter(f, el) {
+      currentFilter = f;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      render();
+    }
+
+    function toggleTranscript(id) {
+      const el = document.getElementById("tr-" + id);
+      if (el) el.classList.toggle("open");
+    }
+
+    function render() {
+      const total = allRows.length;
+      const done = allRows.filter(r => getCategory(r.outcome) !== "pending").length;
+      const hot = allRows.filter(r => getCategory(r.outcome) === "hot").length;
+      const no = allRows.filter(r => getCategory(r.outcome) === "no").length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("kTotal").textContent = total;
+      document.getElementById("kDone").textContent = done;
+      document.getElementById("kHot").textContent = hot;
+      document.getElementById("kNo").textContent = no;
+      document.getElementById("progText").textContent = `${pct}% complete (${done}/${total})`;
+      document.getElementById("progFill").style.width = pct + "%";
+
+      const filtered = currentFilter === "all" ? allRows : allRows.filter(r => getCategory(r.outcome) === currentFilter);
+      const list = document.getElementById("leadList");
+      if (!filtered.length) {
+        list.innerHTML = `<div class="lead-card" style="text-align:center;color:var(--muted);">No leads in this filter yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(r => {
+        const cleanPhone = String(r.phone || "").replace(/[^\d+]/g, "");
+        const waPhone = cleanPhone.replace("+", "");
+        return `
+          <div class="lead-card">
+            <div class="lead-top">
+              <div>
+                <div class="lead-name">${r.name}</div>
+                <div class="lead-meta">${cleanPhone} • Duration: ${r.duration}</div>
+              </div>
+              ${badgeHTML(r.outcome)}
+            </div>
+            <div class="summary">${r.summary}</div>
+            <div class="actions">
+              <button class="btn" onclick="toggleTranscript(${r.id})">Full Transcript</button>
+              <a class="btn btn-wa" href="https://wa.me/${waPhone}" target="_blank">WhatsApp</a>
+              <a class="btn btn-call" href="tel:${cleanPhone}">Call</a>
+            </div>
+            <div class="transcript-box" id="tr-${r.id}">${r.transcript}</div>
+          </div>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
